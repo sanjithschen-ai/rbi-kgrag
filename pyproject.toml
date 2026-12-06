@@ -1,0 +1,42 @@
+[project]
+name = "rbi-kgrag"
+version = "1.0.0"
+description = "RBI Compliance KG-RAG Platform — hybrid vector + keyword + knowledge-graph retrieval over RBI regulatory documents"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP", "SIM"]
+ignore = [
+    "B008",   # FastAPI Depends() in defaults is idiomatic
+    "SIM105", # contextlib.suppress is not always clearer
+    "UP042",  # str+Enum kept for transparent JSON serialization
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Data-definition modules: long regex patterns and verbatim obligation texts
+"app/services/entity_extractor.py" = ["E501"]
+"app/services/rbi_obligations.py" = ["E501"]
+"scripts/ingest_folder.py" = ["E501"]  # category descriptions kept on one line per entry
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    # Starlette's TestClient httpx deprecation — library-internal, not ours
+    "ignore::UserWarning:starlette.*",
+    "ignore:Using `httpx`:UserWarning",
+    # PyJWT short-key warning — belt-and-braces; conftest already sets a
+    # >=32-byte test secret, this covers any direct token use in tests
+    "ignore::UserWarning:jwt.*",
+]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true

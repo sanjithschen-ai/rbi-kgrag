@@ -1,0 +1,118 @@
+{
+  "title": "kgrag Overview",
+  "uid": "kgrag-overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "GPU Memory Used (RTX 5050)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "DCGM_FI_DEV_FB_USED{job=\"gpu\"}",
+          "legendFormat": "used MB"
+        },
+        {
+          "expr": "DCGM_FI_DEV_FB_FREE{job=\"gpu\"}",
+          "legendFormat": "free MB"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "decmbytes" }, "overrides": [] }
+    },
+    {
+      "id": 2,
+      "title": "GPU Utilization %",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "DCGM_FI_DEV_GPU_UTIL{job=\"gpu\"}", "legendFormat": "GPU util %" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "max": 100 }, "overrides": [] }
+    },
+    {
+      "id": 3,
+      "title": "Rerank: worker vs local-fallback rate",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "description": "Nonzero fallback rate means the GPU worker isn't answering rerank_task in time — check the reranking queue and worker logs.",
+      "targets": [
+        { "expr": "rate(kgrag_rerank_worker_fallback_total[5m])", "legendFormat": "fallback/sec" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "CUDA OOM retries (by component)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "description": "Any nonzero rate means you're hitting the 8GB VRAM ceiling — see embedding_service.py / celery_app.py's OOM-retry paths.",
+      "targets": [
+        { "expr": "rate(kgrag_cuda_oom_retry_total[5m])", "legendFormat": "{{component}}" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Retrieval leg hit mix",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "description": "If 'graph' stays flat at 0 while vector/keyword show activity, entity extraction/resolution is silently failing.",
+      "targets": [
+        { "expr": "rate(kgrag_retrieval_leg_hits_total[5m])", "legendFormat": "{{leg}}" }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Answer status (LLM synthesis)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        { "expr": "rate(kgrag_answer_status_total[5m])", "legendFormat": "{{status}}" }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Backend HTTP request rate",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "targets": [
+        { "expr": "sum by (handler) (rate(http_requests_total{job=\"kgrag-backend\"}[5m]))", "legendFormat": "{{handler}}" }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Backend HTTP p95 latency",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, handler) (rate(http_request_duration_seconds_bucket{job=\"kgrag-backend\"}[5m])))",
+          "legendFormat": "{{handler}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 9,
+      "title": "Redis memory used",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+      "targets": [
+        { "expr": "redis_memory_used_bytes{job=\"redis\"}", "legendFormat": "used" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] }
+    },
+    {
+      "id": 10,
+      "title": "Postgres active connections",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
+      "targets": [
+        { "expr": "pg_stat_activity_count{job=\"postgres\"}", "legendFormat": "connections" }
+      ]
+    }
+  ]
+}

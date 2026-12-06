@@ -1,0 +1,65 @@
+# --- API / core ---
+fastapi>=0.111
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+python-multipart>=0.0.9
+
+# --- Auth ---
+PyJWT>=2.8
+bcrypt>=4.1,<5
+
+# --- Persistence ---
+SQLAlchemy[asyncio]>=2.0.30
+asyncpg>=0.29
+alembic>=1.13
+psycopg2-binary>=2.9   # sync driver for alembic / scripts
+
+# --- Vector / Graph / Cache ---
+qdrant-client>=1.9.1,<1.10
+neo4j>=5.20
+redis>=5.0
+
+# --- Task queue ---
+celery[redis]>=5.4
+flower>=2.0
+
+# --- ML / NLP (worker) ---
+# torch installed separately in Dockerfile (cu128 wheel for RTX 5050 / sm_120)
+sentence-transformers>=3.0
+FlagEmbedding>=1.2.10
+spacy>=3.7.4,<3.8
+
+# --- PDF processing ---
+pymupdf4llm>=1.27,<2
+# OCR: Tesseract (pytesseract) is the default engine — it doesn't touch the
+# torch/transformers stack, so it can't break embeddings. EasyOCR is optional
+# and OFF by default (set KGRAG_USE_EASYOCR=1); if you enable it, install it
+# yourself with torch/torchvision/transformers versions matched to your CUDA
+# build, or it will break sentence-transformers ('torchvision::nms', PreTrainedModel).
+pdf2image>=1.17
+pytesseract>=0.3.10
+Pillow>=10.3
+
+# --- Scraping / monitoring ---
+requests>=2.32
+beautifulsoup4>=4.12
+selenium>=4.21
+lxml>=5.2
+
+# --- Observability ---
+structlog>=24.1
+prometheus-client>=0.20
+prometheus-fastapi-instrumentator>=7.0
+
+# --- Utilities ---
+httpx>=0.27
+tenacity>=8.3
+python-dateutil>=2.9
+
+# Community detection (Topic Community layer)
+networkx>=3.2
+python-louvain>=0.16
+
+mcp>=1.2
+httpx>=0.27

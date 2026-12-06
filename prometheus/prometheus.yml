@@ -1,0 +1,66 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "kgrag-backend"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["backend:8000"]
+        labels:
+          service: backend
+
+  # Qdrant exposes native Prometheus metrics on its REST port — no exporter
+  # sidecar needed. Confirm with: curl http://qdrant:6333/metrics
+  - job_name: "qdrant"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["qdrant:6333"]
+        labels:
+          service: qdrant
+
+  # Redis: broker (db1) + backend (db2) + app cache (db0) all live in one
+  # redis instance, so one exporter covers all of it.
+  - job_name: "redis"
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+        labels:
+          service: redis
+
+  # Postgres: FTS leg + document/job metadata.
+  - job_name: "postgres"
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+        labels:
+          service: postgres
+
+  # Host-level CPU/RAM/disk on the WSL2 box — useful to correlate against
+  # GPU pressure (e.g. is the OOM actually system RAM starving the driver,
+  # not VRAM).
+  - job_name: "node"
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          service: host
+
+  # RTX 5050 utilization + VRAM used/free — this is the metric you actually
+  # want on screen while ingesting, to see the OOM coming before it happens.
+  - job_name: "gpu"
+    static_configs:
+      - targets: ["dcgm-exporter:9400"]
+        labels:
+          service: gpu
+
+  # Neo4j 5.x Community supports the built-in Prometheus metrics connector
+  # (metrics.prometheus.enabled=true). If you haven't enabled it on the
+  # neo4j service yet, this job will just show as "down" harmlessly until
+  # you do — see the docker-compose snippet.
+  - job_name: "neo4j"
+    static_configs:
+      - targets: ["neo4j:2004"]
+        labels:
+          service: neo4j
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
